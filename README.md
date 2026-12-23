@@ -1,25 +1,24 @@
-# NASA Spacecraft Telemetry Anomaly Detection (PyTorch)
+# Spacecraft Telemetry Anomaly Detection
 
-An unsupervised deep learning pipeline built in PyTorch (Apple Silicon MPS-accelerated) to detect contextual anomalies in spacecraft telemetry streams without pre-labeled failure data.
+An unsupervised PyTorch pipeline (MPS-accelerated) for detecting contextual anomalies in spacecraft sensor streams without pre-labeled fault examples.
 
-![Telemetry Anomaly Detection Results](telemetry_results.png)
+![Full Timeline Detection](telemetry_results.png)
 
-## Overview
-* **Architecture:** Sliding-window Autoencoder (`50 -> 24 -> 8 -> 24 -> 50` bottleneck) trained exclusively on nominal spacecraft telemetry (`SMAP Channel P-1` schema).
-* **Post-Processing:** Exponential Moving Average (EMA) error smoothing (`alpha=0.08`) paired with a dynamic threshold (`mean + 4.5σ`) to suppress isolated noise spikes.
-* **Validation:** Evaluated against NASA's `labeled_anomalies.csv` ground-truth intervals.
+## Method & Validation
+* **Model:** Sliding-window autoencoder (`50 -> 24 -> 8 -> 24 -> 50`) trained solely on nominal sensor windows.
+* **Smoothing & Threshold:** Exponential Moving Average (`alpha=0.08`) with a `mean + 4.5σ` cutoff to filter transient noise.
+* **Benchmarks (Channel P-1):** Caught **3/3 events** (100% event recall) with **0.575** precision, **0.273** recall, and **0.370** point-wise F1.
 
-## Results (Channel P-1)
-* **Anomaly Events Detected:** 3/3 (100% Event Recall)
-* **Point-Wise Precision:** 0.575
-* **Point-Wise Recall:** 0.273
-* **Point-Wise F1 Score:** 0.370
+## Window-Level Inspection
+Use `inspect_window.py` to compare nominal reconstruction against sudden signal dropouts side by side:
+
+![Window Comparison](window_comparison.png)
 
 ## Quick Start
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 python make_data.py
 python nasa_telemetry.py
+python inspect_window.py 3525
 ```
